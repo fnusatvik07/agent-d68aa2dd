@@ -30,3 +30,18 @@
 - KEY: fastmcp 3.1.0 installed — Client API: result.data for text, result.content[0].text for raw
 - Files: server.py (main), pyproject.toml (deps)
 - Next: Feature 2 (CRUD tools — insert_row, insert_rows, query, update_rows, delete_rows)
+
+=== Session 3 (Feature 2: CRUD tools) — PASSED ===
+- Added 5 tools to server.py: insert_row, insert_rows, query, update_rows, delete_rows
+- insert_row: checks table exists, uses parameterized INSERT, returns lastrowid, catches IntegrityError
+- insert_rows: checks table exists, uses executemany for batch, catches IntegrityError
+- query: validates SELECT-only (strips+uppercases first), uses fetchmany(1000) for limit, returns list of dicts via zip(col_names, row)
+- update_rows: requires non-empty WHERE clause, builds SET clause with ? placeholders, combines set_values + where params
+- delete_rows: requires non-empty WHERE clause, parameterized DELETE
+- All tools use get_connection() with WAL mode, parameterized queries, proper conn.close() in finally
+- Skills loaded: fastmcp
+- Tested 13 cases: create table, insert single, insert batch, query all, query with WHERE, update, verify update, delete, verify delete, error on non-SELECT, error on delete without WHERE, error on update without WHERE, error on insert to nonexistent table
+- KEY: query tool uses cursor.description for column names + fetchmany for row limit (not fetchall)
+- KEY: For update_rows, SET values come before WHERE params in the combined params list
+- Files modified: server.py (added 5 tools), feature_list.json (Feature 2 passes=true)
+- Next: Feature 3 (Resources — db://tables, db://tables/{name}/schema, db://tables/{name}/count, db://stats)

@@ -1,0 +1,16 @@
+=== Session 1 (Initializer) ===
+- Created feature_list.json with 4 features (generated from app_spec.txt)
+  - Feature 1: Server setup + table management tools (create_table, list_tables, describe_table, drop_table)
+  - Feature 2: CRUD tools (insert_row, insert_rows, query, update_rows, delete_rows)
+  - Feature 3: Resources (db://tables, db://tables/{name}/schema, db://tables/{name}/count, db://stats)
+  - Feature 4: Pytest test suite + README
+- Created init.sh, screenshots/
+- Discovered skills: fastmcp, uv, testing, env-credentials, claude-sdk, fastapi, react-vite, playwright
+- Relevant skills for this project: fastmcp (MCP server patterns), uv (package management), testing (test patterns), env-credentials (.env handling)
+- NO application code written
+- Project type: SQLite MCP Server (FastMCP) — NO frontend, NO chatbot UI
+- Key tech: Python 3.10+, FastMCP, SQLite, pytest, uv
+- DB path configurable via SQLITE_DB_PATH env var (default: data/database.db)
+- All SQL must use parameterized queries
+- Connection must use WAL mode
+- Next: Feature 1 (server setup + table management tools)

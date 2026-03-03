@@ -1,0 +1,77 @@
+[
+  {
+    "id": 1,
+    "category": "backend",
+    "description": "Server setup + table management tools (create_table, list_tables, describe_table, drop_table)",
+    "steps": [
+      "Load the `fastmcp` and `uv` skills for implementation patterns",
+      "Load the `env-credentials` skill for .env handling",
+      "Create server.py with FastMCP instance named 'SQLite MCP Server'",
+      "Create pyproject.toml via `uv init` and add dependencies: `uv add fastmcp pytest pytest-asyncio`",
+      "Implement get_connection() helper: reads SQLITE_DB_PATH from env (default: data/database.db), auto-creates data/ dir, enables WAL mode",
+      "Implement create_table tool: params table_name + columns list[dict], builds CREATE TABLE SQL with supported types (TEXT, INTEGER, REAL, BLOB, BOOLEAN, DATETIME), raises ToolError if table exists",
+      "Implement list_tables tool: queries sqlite_master, returns list of table names",
+      "Implement describe_table tool: uses PRAGMA table_info, returns column details, raises ToolError if table missing",
+      "Implement drop_table tool: DROP TABLE with existence check, raises ToolError if missing",
+      "Add `if __name__ == '__main__': mcp.run()` guard",
+      "Test: `uv run python -c \"from server import mcp; print(mcp.name)\"` to verify import works"
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "backend",
+    "description": "CRUD tools (insert_row, insert_rows, query, update_rows, delete_rows)",
+    "steps": [
+      "Load the `fastmcp` skill for tool patterns and error handling",
+      "Implement insert_row tool: params table_name + data dict, returns inserted row ID, raises ToolError on constraint violation",
+      "Implement insert_rows tool: params table_name + rows list[dict], uses executemany for batch insert, returns count",
+      "Implement query tool: params sql + optional params list, validates SELECT-only, limits to 1000 rows, returns list of dicts with column names as keys, raises ToolError on non-SELECT",
+      "Implement update_rows tool: params table_name + data dict + where str + params list, raises ToolError if no WHERE clause",
+      "Implement delete_rows tool: params table_name + where str + params list, raises ToolError if no WHERE clause",
+      "All tools must use parameterized queries — no string interpolation for values",
+      "Test: run server import check, manually verify each tool can be called"
+    ],
+    "passes": false
+  },
+  {
+    "id": 3,
+    "category": "backend",
+    "description": "Resources (db://tables, db://tables/{name}/schema, db://tables/{name}/count, db://stats)",
+    "steps": [
+      "Load the `fastmcp` skill for resource patterns",
+      "Implement db://tables resource: returns JSON array of all table names",
+      "Implement db://tables/{table_name}/schema resource: returns JSON schema for specific table",
+      "Implement db://tables/{table_name}/count resource: returns row count for table",
+      "Implement db://stats resource: returns database file size, table count, total rows across all tables",
+      "All resources must return str (use json.dumps for dicts/lists)",
+      "Test: verify resources are registered via import check"
+    ],
+    "passes": false
+  },
+  {
+    "id": 4,
+    "category": "testing",
+    "description": "Pytest test suite + README with full tool and resource coverage",
+    "steps": [
+      "Load the `fastmcp` skill for in-memory Client testing patterns",
+      "Load the `testing` skill for general testing rules",
+      "Create test_server.py using FastMCP in-memory Client (no network)",
+      "Test 1: create_table then verify via list_tables",
+      "Test 2: insert_row then verify via query",
+      "Test 3: insert_rows batch then verify count",
+      "Test 4: query with WHERE clause",
+      "Test 5: update_rows then verify changed values",
+      "Test 6: delete_rows then verify row removed",
+      "Test 7: describe_table returns correct schema",
+      "Test 8: drop_table removes the table",
+      "Test 9: ToolError on duplicate table creation",
+      "Test 10: ToolError on non-SELECT in query tool",
+      "Test 11: ToolError on delete without WHERE",
+      "Test resources: db://tables, db://tables/{name}/schema, db://tables/{name}/count, db://stats",
+      "Run: `uv run pytest test_server.py -v` and verify all tests pass",
+      "Create README.md with title, description, installation, running, Claude Code .mcp.json config, tool reference table, resource reference table, testing instructions"
+    ],
+    "passes": false
+  }
+]

@@ -32,7 +32,7 @@
       "All tools must use parameterized queries — no string interpolation for values",
       "Test: run server import check, manually verify each tool can be called"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": 3,

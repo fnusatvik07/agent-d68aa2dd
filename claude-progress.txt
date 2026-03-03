@@ -14,3 +14,19 @@
 - All SQL must use parameterized queries
 - Connection must use WAL mode
 - Next: Feature 1 (server setup + table management tools)
+
+=== Session 2 (Feature 1: Server setup + table management tools) — PASSED ===
+- Created server.py with FastMCP instance named "SQLite MCP Server"
+- Created pyproject.toml via uv init, added fastmcp, pytest, pytest-asyncio
+- Implemented get_connection(): reads SQLITE_DB_PATH from env (default: data/database.db), auto-creates data/ dir, enables WAL mode, sets row_factory=sqlite3.Row
+- Implemented 4 tools: create_table, list_tables, describe_table, drop_table
+- All tools use parameterized queries for table existence checks
+- create_table validates column types against SUPPORTED_TYPES set
+- ToolError raised on: duplicate table creation, describe/drop nonexistent table
+- Skills loaded: fastmcp, uv, env-credentials
+- Tested all 4 tools + 3 error cases via FastMCP in-memory Client
+- KEY: FastMCP Client.call_tool() returns CallToolResult with .data, .is_error, .content attributes
+- KEY: Use raise_on_error=False when testing expected ToolError cases
+- KEY: fastmcp 3.1.0 installed — Client API: result.data for text, result.content[0].text for raw
+- Files: server.py (main), pyproject.toml (deps)
+- Next: Feature 2 (CRUD tools — insert_row, insert_rows, query, update_rows, delete_rows)

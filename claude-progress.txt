@@ -45,3 +45,17 @@
 - KEY: For update_rows, SET values come before WHERE params in the combined params list
 - Files modified: server.py (added 5 tools), feature_list.json (Feature 2 passes=true)
 - Next: Feature 3 (Resources — db://tables, db://tables/{name}/schema, db://tables/{name}/count, db://stats)
+
+=== Session 4 (Feature 3: Resources) — PASSED ===
+- Added 4 resources to server.py: db://tables, db://tables/{table_name}/schema, db://tables/{table_name}/count, db://stats
+- resource_list_tables: queries sqlite_master, returns JSON array of table names
+- resource_table_schema: uses PRAGMA table_info, returns JSON with name/type/nullable/default/primary_key
+- resource_table_count: SELECT COUNT(*) for specific table, returns JSON with table name and count
+- resource_db_stats: returns file_size_bytes (os.path.getsize), table_count, total_rows (sums across all tables)
+- All resources return str via json.dumps() as required by FastMCP
+- Skills loaded: fastmcp
+- Tested 7 cases: empty tables list, tables with data, schema, count, stats, multi-table tables list, multi-table stats
+- KEY: FastMCP Client.read_resource() returns list of TextResourceContents; use .text (NOT .content) to get the string
+- KEY: Resource URI templates use {param_name} syntax, e.g., "db://tables/{table_name}/schema"
+- Files modified: server.py (added 4 resources), feature_list.json (Feature 3 passes=true)
+- Next: Feature 4 (Pytest test suite + README)

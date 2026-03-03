@@ -47,7 +47,7 @@
       "All resources must return str (use json.dumps for dicts/lists)",
       "Test: verify resources are registered via import check"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": 4,

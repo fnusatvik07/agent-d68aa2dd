@@ -1,0 +1,137 @@
+# SQLite MCP Server — FastMCP
+
+An MCP server built with FastMCP that provides full CRUD access to a SQLite database.
+Clients (Claude Desktop, Claude Code, etc.) can create tables, insert rows,
+query data, update records, and manage schema — all through MCP tools.
+
+> Technical implementation patterns are available via skills in .claude/skills/.
+> Load the `fastmcp` and `uv` skills before coding.
+
+## Technology Stack
+
+- Language: Python 3.10+
+- MCP framework: FastMCP
+- Database: SQLite (file-based, single-file DB)
+- Package manager: uv
+- Testing: pytest + FastMCP in-memory Client
+
+## Project Structure
+
+```
+server.py              — Main FastMCP server with all tools and resources
+pyproject.toml         — Python dependencies (fastmcp, pytest)
+test_server.py         — Tests using FastMCP in-memory Client
+README.md              — Setup, usage, tool reference
+data/                  — Default directory for SQLite database files
+```
+
+## Feature 1: Server Setup + Table Management Tools
+
+### Server Instance
+
+- Name: "SQLite MCP Server"
+- Instructions: "A database server for SQLite. Use tools to create tables, query data, insert/update/delete rows."
+
+### Tools
+
+- **create_table**
+  - Params: `table_name: str`, `columns: list[dict]` (each dict has `name`, `type`, optional `primary_key`, `not_null`, `default`)
+  - Supported types: TEXT, INTEGER, REAL, BLOB, BOOLEAN, DATETIME
+  - Returns: confirmation message with CREATE TABLE SQL used
+  - Raises ToolError if table already exists
+
+- **list_tables**
+  - No params
+  - Returns: list of table names in the database
+
+- **describe_table**
+  - Params: `table_name: str`
+  - Returns: column info (name, type, nullable, default, primary key) for the table
+  - Raises ToolError if table doesn't exist
+
+- **drop_table**
+  - Params: `table_name: str`
+  - Returns: confirmation message
+  - Raises ToolError if table doesn't exist
+
+### Requirements
+
+- Database path configurable via environment variable `SQLITE_DB_PATH` (default: `data/database.db`)
+- Auto-create `data/` directory if it doesn't exist
+- Use `if __name__ == "__main__": mcp.run()` guard
+- All SQL must use parameterized queries (no string interpolation) to prevent injection
+
+## Feature 2: CRUD Tools (Insert, Query, Update, Delete)
+
+### Tools
+
+- **insert_row**
+  - Params: `table_name: str`, `data: dict` (column→value mapping)
+  - Returns: inserted row ID and confirmation
+  - Raises ToolError if table doesn't exist or data violates constraints
+
+- **insert_rows**
+  - Params: `table_name: str`, `rows: list[dict]` (batch insert)
+  - Returns: count of inserted rows
+  - Uses `executemany` for efficiency
+
+- **query**
+  - Params: `sql: str` (SELECT query only), `params: list` (optional bind params)
+  - Returns: list of dicts (column→value) for each row
+  - Raises ToolError if query is not a SELECT statement
+  - Limit results to 1000 rows by default
+
+- **update_rows**
+  - Params: `table_name: str`, `data: dict` (columns to update), `where: str` (WHERE clause), `params: list` (bind params for WHERE)
+  - Returns: count of updated rows
+  - Raises ToolError if no WHERE clause provided (safety)
+
+- **delete_rows**
+  - Params: `table_name: str`, `where: str` (WHERE clause), `params: list` (bind params)
+  - Returns: count of deleted rows
+  - Raises ToolError if no WHERE clause provided (safety)
+
+### Requirements
+
+- All tools must use parameterized queries
+- `query` tool must reject non-SELECT statements (no INSERT/UPDATE/DELETE/DROP via raw SQL)
+- Return results as list of dicts with column names as keys
+- Connection uses WAL mode for better concurrent read performance
+
+## Feature 3: Resources + Database Info
+
+### Resources
+
+- **`db://tables`** — list of all tables (JSON array)
+- **`db://tables/{table_name}/schema`** — schema for a specific table (JSON)
+- **`db://tables/{table_name}/count`** — row count for a table
+- **`db://stats`** — database file size, table count, total rows across all tables
+
+## Feature 4: Tests + README
+
+### Tests (test_server.py)
+
+Using FastMCP in-memory Client (no network):
+
+1. Test create_table → verify table exists via list_tables
+2. Test insert_row → verify via query
+3. Test insert_rows (batch) → verify count
+4. Test query with WHERE clause
+5. Test update_rows → verify changed values
+6. Test delete_rows → verify row removed
+7. Test describe_table returns correct schema
+8. Test drop_table removes the table
+9. Test ToolError on duplicate table creation
+10. Test ToolError on non-SELECT in query tool
+11. Test ToolError on delete without WHERE
+
+### README.md
+
+- Title: "SQLite MCP Server"
+- Description: what it does
+- Installation: `uv add fastmcp`
+- Running: `uv run python server.py` or `fastmcp run server.py`
+- Claude Code setup: `.mcp.json` config
+- Tool reference: table of all tools with params and descriptions
+- Resource reference: table of all resources
+- Testing: `uv run pytest test_server.py -v`

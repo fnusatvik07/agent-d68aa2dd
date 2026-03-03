@@ -59,3 +59,18 @@
 - KEY: Resource URI templates use {param_name} syntax, e.g., "db://tables/{table_name}/schema"
 - Files modified: server.py (added 4 resources), feature_list.json (Feature 3 passes=true)
 - Next: Feature 4 (Pytest test suite + README)
+
+=== Session 5 (Feature 4: Pytest test suite + README) — PASSED ===
+- Created test_server.py with 15 pytest tests using FastMCP in-memory Client
+  - 11 tool tests: create+list, insert+query, batch insert, query WHERE, update, delete, describe, drop, error duplicate, error non-SELECT, error delete no WHERE
+  - 4 resource tests: db://tables, db://tables/{name}/schema, db://tables/{name}/count, db://stats
+- Used autouse fixture with tmp_path for isolated temp DB per test
+- Created README.md with title, description, installation, running, Claude Code .mcp.json config, tool reference table, resource reference table, testing instructions, project structure
+- Skills loaded: fastmcp, testing
+- All 15 tests passed on first run (0.50s)
+- Files created: test_server.py, README.md (rewritten)
+- Files modified: feature_list.json (Feature 4 passes=true)
+- KEY: result.data for successful tool results, result.is_error + result.content[0].text for error cases
+- KEY: raise_on_error=False needed when testing expected ToolError cases
+- KEY: client.read_resource() returns list; use [0].text for the string content
+- ALL 4/4 FEATURES PASSING — PROJECT COMPLETE
